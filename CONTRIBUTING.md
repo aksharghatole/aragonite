@@ -10,7 +10,7 @@ Anyways, for more in depth stuff, find them here:
 - [`docs/contributing/codebase-map.md`](docs/contributing/codebase-map.md): behavior to file mapping
 - [`docs/contributing/testing.md`](docs/contributing/testing.md): the two test layers, and how to write into them
 - [`docs/contributing/code-style.md`](docs/contributing/code-style.md): naming, comments, etc.
-- [`docs/design/editor.md`](docs/design/editor.md): system specccccc
+- [`docs/design/editor.md`](docs/design/editor.md): editor system design
 - [`docs/README.md`](docs/README.md): roadmap to every other doc
 
 ## Setup
