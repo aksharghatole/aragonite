@@ -38,14 +38,14 @@ export const rows = {
 		await sleep(800);
 		const at = await webToNative(ctx, BELOW_RANGE);
 		if (!at) return { reasons: [`no native element for block ${BELOW_RANGE}`] };
-		const word = await webWordCentre(ctx, BELOW_RANGE, 'filler');
-		await holdAt(ctx, at(word.x, word.y));
+		const wordPoint = await webWordCentre(ctx, BELOW_RANGE, 'filler');
+		await holdAt(ctx, at(wordPoint.x, wordPoint.y));
 		await ctx.screenshot('press-beside').catch(() => {});
 		const after = await ctx.run(SNAPSHOT);
 		const reasons = [];
-		const word =
+		const selectedWord =
 			after.editor && JSON.stringify(after.editor.anchor) !== JSON.stringify(after.editor.focus);
-		if (!word || after.editor.anchor.path[0] !== BELOW_RANGE)
+		if (!selectedWord || after.editor.anchor.path[0] !== BELOW_RANGE)
 			reasons.push(
 				`the long press left ${JSON.stringify(after.editor)}, not the word in block ${BELOW_RANGE}`
 			);
