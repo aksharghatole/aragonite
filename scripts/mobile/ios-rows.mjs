@@ -38,8 +38,8 @@ export const rows = {
 		await sleep(800);
 		const at = await webToNative(ctx, BELOW_RANGE);
 		if (!at) return { reasons: [`no native element for block ${BELOW_RANGE}`] };
-		const box = await webBox(ctx, BELOW_RANGE);
-		await holdAt(ctx, at(box.left + 20, box.mid));
+		const word = await webWordCentre(ctx, BELOW_RANGE, 'filler');
+		await holdAt(ctx, at(word.x, word.y));
 		await ctx.screenshot('press-beside').catch(() => {});
 		const after = await ctx.run(SNAPSHOT);
 		const reasons = [];
@@ -134,6 +134,25 @@ const HANDLE_BOX = `const b = document.querySelector('.selection-handle[data-han
 	const last = rects[rects.length - 1];
 	return b && last && { x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, pointX: last.right, pointY: (last.top + last.bottom) / 2 };`;
 
+async function webWordCentre(ctx, index, word) {
+	const point = await ctx.run(`(() => {
+		const editable = document.querySelector('[data-block-path="[${index}]"] [contenteditable="true"]');
+		const walker = document.createTreeWalker(editable, NodeFilter.SHOW_TEXT);
+		let node;
+		while ((node = walker.nextNode())) {
+			const start = node.data.indexOf(${JSON.stringify(word)});
+			if (start < 0) continue;
+			const range = document.createRange();
+			range.setStart(node, start);
+			range.setEnd(node, start + ${word.length});
+			const box = range.getBoundingClientRect();
+			return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 };
+		}
+		return null;
+	})()`);
+	if (!point) throw new Error(`no rendered word ${JSON.stringify(word)} in block ${index}`);
+	return point;
+}
 // Block `index`'s text in page coordinates: where its text starts and ends, and its line's middle.
 function webBox(ctx, index) {
 	return ctx.run(`const ed = document.querySelector('[data-block-path="[${index}]"] [contenteditable="true"]');
